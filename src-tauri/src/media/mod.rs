@@ -14,8 +14,8 @@ use tauri::http::Response;
 
 #[cfg(test)]
 pub(crate) use response::fixture_response;
-use hls::{dec, load_playlist};
-pub(crate) use hls::rewrite_playlist;
+use hls::dec;
+pub(crate) use hls::{load_playlist, rewrite_playlist};
 use image::load_image;
 pub(crate) use segment::{get_cached_segment, is_cached_segment, load_segment, load_segment_raw, load_segment_raw_with_unwrap};
 use response::PROXIED_IMAGE_CACHE_CONTROL;
@@ -101,6 +101,7 @@ pub(crate) async fn handle_body(path: &str, query: &str, origin: &str, range: Op
     if target.is_empty() {
         return respond_body(400, "text/plain", MediaBody::Static(b"missing u"), "no-store");
     }
+    if let Some(key) = target.strip_prefix(crate::offline::PREFIX) { return crate::offline::response(path, key, origin, range).await; }
     let started = crate::playback_log::enabled().then(std::time::Instant::now);
     let route = match path { "/img" => "image", "/hls" => "playlist", "/seg" => "segment_or_key", _ => "unknown" };
     if started.is_some() {

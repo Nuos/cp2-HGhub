@@ -13,6 +13,7 @@ import { LocalSearchInput } from "../../shared/ui/LocalSearchInput";
 import { ScrollEdgeButtons } from "../../shared/ui/ScrollEdgeButtons";
 import { LanInterconnectIcon } from "./lan/lanIcons";
 import ContentPreferencesSettings from "./ContentPreferencesSettings";
+import OfflineLibrary from "./OfflineLibrary";
 import SettingsSection from "./SettingsSection";
 import SettingsDisclosure from "./SettingsDisclosure";
 import AppUpdateSettings from "./AppUpdateSettings";
@@ -457,7 +458,7 @@ export default function Settings({ onBack, wide, initialSection }: { onBack?: ()
         sources: sourceSummary,
         lan: lanSummary,
         network: networkSummary,
-        storage: `${storageSummary} ${diagSummary}`,
+        storage: `${storageSummary} ${diagSummary} ${tr("offline.library")}`,
         about: aboutSummary,
       },
     ),
@@ -1009,6 +1010,7 @@ export default function Settings({ onBack, wide, initialSection }: { onBack?: ()
           </>)}
 
           {section("storage", storageSummary, () => <>
+            <OfflineLibrary size={formatCacheBytes} />
             <div className="ios-settings-row bg-s2/60 cursor-default" data-readonly="true">
               <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-(--r-sm) bg-s3 text-mut" aria-hidden="true">
                 <IHeart size={16} />

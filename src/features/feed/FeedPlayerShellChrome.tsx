@@ -286,7 +286,7 @@ export function FeedPlayerShellChrome({
   const legacyPct = barPct ?? (scrub ? scrub.pct / 100 : null);
   const scrubbing = isScrubbing ?? legacyPct !== null;
   const detailBody = (onClose?: () => void) => (
-    <VideoDetailsPanel meta={liveMeta} videoId={curId} episodeCount={episodes.length}
+    <VideoDetailsPanel downloadEpisode={kind === "video" && hasQuality ? curEp : undefined} meta={liveMeta} videoId={curId} episodeCount={episodes.length}
       related={capabilities.detail.related ? related : []} following={follows.includes(meta.authorId)} followPending={followPending}
       onFollow={() => void onFollow()} onTag={openTag} onBlockTag={tag => openTagMenu([tag])} onClose={onClose}
       onAuthor={() => { if (capabilities.catalog.authors && meta.authorId > 0) { closePanels(); pushPage({ kind: "user", id: meta.authorId, name: meta.author }); } }}

@@ -614,7 +614,8 @@ function hlsWorkerAssetPlugin(isBuild: boolean): Plugin {
       const raw = readFileSync(workerSrcPath, "utf8");
       const compiled = await transformWithEsbuild(raw, "hls.worker.js", {
         loader: "js",
-        target: ["chrome66", "safari14.1"],
+        target: ["chrome66", "safari13"],
+        supported: { destructuring: true },
         minify: true,
       });
       workerAsset = {
@@ -713,6 +714,8 @@ export default defineConfig(({ mode, command }) => {
       legacyCss(isTv ? { chrome: 52 } : { chrome: 66, safari: 13 }),
       ...(isTv ? [tvClassicScriptPlugin()] : [iosDuoEmit, androidMd3Emit]),
     ],
+    // Safari 13 supports destructuring. esbuild cannot lower this syntax.
+    esbuild: isTv ? {} : { supported: { destructuring: true } },
     clearScreen: false,
     // 标准版版本号读 package.json，TV 版读 src-tauri/tauri.tv.conf.json，避免界面与打包版本漂移
     define: {
@@ -735,7 +738,7 @@ export default defineConfig(({ mode, command }) => {
       // 标准版面向老 Android WebView（Chromium 66）与 iOS 13/14；#138 三设备实测的组合。
       // TV 版全量从本地 APK 加载且无路由懒分包需求，单包经典脚本下探至 Android 7.1 系统 WebView（Chromium 52），
       // 由 esbuild 降级 async/await、对象展开与可选链，并配合 scripts/patch-tv-apk.py 改写 Tauri IPC 引导脚本。
-      target: isTv ? "chrome52" : ["chrome66", "safari14.1"],
+      target: isTv ? "chrome52" : ["chrome66", "safari13"],
       cssTarget: isTv ? "chrome52" : ["chrome66", "safari13"],
       // 保持单一主样式表（`ios-duo` 与 `md3` 仍作为按需独立资产发射）：本地 WebView 资产无网络分包收益，
       // 且 `cssCodeSplit: true` 会在进入设置页时并发插入 6 份 `<link rel="stylesheet">` 到已激活样式表之前，

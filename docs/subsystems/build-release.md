@@ -239,3 +239,7 @@ node scripts/check-version-sync.mjs --target tv
 `make check` 已包含 `cargo fmt -- --check -l`（告警模式）、`cargo clippy --all-targets`、Rust 单元测试、`sdk/source-plugin/v1` 类型声明校验与各项静态门禁，不包含 smoke 与 TV 验收；需要浏览器用例时单独运行 `pnpm test:smoke`（含 `error-boundary`、`ui-resilience`、`account-sync`；各套回归也可单独执行）与 `node scripts/test-tv-remote.mjs`、`pnpm test:tv-fixes`。`pnpm test:playback` 需要
 FFmpeg/Chromium，iOS 打包校验通过 `release.yml`（`platforms=ios`，`tag` 留空）在 macOS runner 执行。
 报告里必须写清命令、版本/输入、字面结果和退出状态；没有运行的命令不能写成“已通过”。
+
+## iOS 13 变体
+
+本分支设置最低目标 13.0。打包前同时检查 Info.plist 的 MinimumOSVersion、arm64 可执行文件的 minos 与启动故事板，任一检查不通过即停止。仍使用原工作流生成待重签的 IPA。

@@ -240,3 +240,7 @@ mock IPC，本地 ffmpeg HLS 分片，不访问上游；需要 ffmpeg，归入�
 （`pnpm test:playback --scenarios post-flicker`，CI 的 core 分片），不进 smoke。
 账号切换 fixture 会挂起第一项取消收藏请求，切换账号后再释放，并检查没有发送第二项、没有向新账号
 写入旧结果或弹出旧批次成功提示；该回归随 `pnpm test:smoke` 的 `account-sync` 套件运行。
+
+## 下载本集
+
+标准版的视频详情面板在有可播放地址时提供下载。前端传视频源 ID、视频 ID、集数与标题。后端按游客身份重新请求该集默认播放资源。下载不修改当前播放画质、播放位置或登录状态。

@@ -23,3 +23,5 @@
 - 查找旧表单选择控件可用 `rg -n '<(select|datalist)\b' src src-tauri`；审查自定义菜单、按钮或弹层还须核对其用途和焦点行为，不能只按标签判定。
 
 本地 `VITE_HGHUB_NO_LOGIN=1` 构建只通过账号能力隐藏登录入口，设置导航、视频源切换及所有目录组件保持上游实现。
+
+离线下载复用 Button、DialogHeader、Modal、ConfirmDialog 和 VideoSurface。仅离线播放器启用系统媒体控件。

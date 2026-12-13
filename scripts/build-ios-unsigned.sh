@@ -5,6 +5,7 @@
 # 并把 Swift 兼容库目录指到 Xcode toolchain 里（Xcode 26 挪了位置）。
 set -euo pipefail
 
+export IPHONEOS_DEPLOYMENT_TARGET=13.0
 VERSION="${1:?Usage: build-ios-unsigned.sh VERSION}"
 ROOT="$(pwd)"
 LOG="$ROOT/ios-build-session.log"
@@ -21,7 +22,8 @@ node scripts/sync-ios-icons.mjs --required
 node scripts/patch-ios-splash.mjs
 # 把 UILaunchScreen 指向刚生成的 LaunchBackground 颜色（iOS 14+ 纯色启动屏）
 for plist in $(find src-tauri/gen/apple -name "Info.plist" 2>/dev/null); do
-  /usr/libexec/PlistBuddy -c "Delete :UILaunchStoryboardName" "$plist" 2>/dev/null || true
+  # iOS 13 needs the generated LaunchScreen storyboard.
+  /usr/libexec/PlistBuddy -c "Set :UILaunchStoryboardName LaunchScreen" "$plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :UILaunchStoryboardName string LaunchScreen" "$plist"
   /usr/libexec/PlistBuddy -c "Delete :UILaunchScreen" "$plist" 2>/dev/null || true
   /usr/libexec/PlistBuddy -c "Add :UILaunchScreen dict" "$plist"
   /usr/libexec/PlistBuddy -c "Add :UILaunchScreen:UIColorName string LaunchBackground" "$plist"
@@ -73,6 +75,7 @@ xcodebuild build \
   -sdk iphoneos \
   -destination 'generic/platform=iOS' \
   -derivedDataPath "$ROOT/build_output" \
+  IPHONEOS_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" \
   TOOLCHAIN_DIR="$XCODE_TOOLCHAIN" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
 
@@ -85,6 +88,13 @@ fi
 EXECUTABLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
 test -s "$APP/$EXECUTABLE"
 file "$APP/$EXECUTABLE" | grep "Mach-O.*arm64"
+
+# Verify the real linked deployment target as well as the installation metadata.
+test "$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist")" = "$IPHONEOS_DEPLOYMENT_TARGET"
+MIN_OS=$(otool -l "$APP/$EXECUTABLE" | awk '$1=="minos" {print $2}')
+echo "Linked minimum iOS version: $MIN_OS"
+test "$MIN_OS" = "$IPHONEOS_DEPLOYMENT_TARGET"
+test -d "$APP/LaunchScreen.storyboardc"
 
 # Clear extended attributes and apply an ad-hoc signature so iOS sideloaders
 # see a valid LC_CODE_SIGNATURE load command and _CodeSignature directory.

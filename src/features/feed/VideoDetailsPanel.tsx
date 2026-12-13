@@ -1,3 +1,4 @@
+import DownloadEpisode from "./DownloadEpisode";
 import { memo, useCallback, useRef } from "react";
 import { fmt, isMobile } from "../../shared/api/api";
 import type { VideoCard } from "../../shared/api/types";
@@ -34,14 +35,14 @@ const RelatedVideosShelf = memo(function RelatedVideosShelf({ visible, onRelated
 });
 
 /** One details body for the mobile sheet and desktop dock. */
-export default function VideoDetailsPanel({ meta, videoId, episodeCount, related, following, followPending,
+export default function VideoDetailsPanel({ downloadEpisode, meta, videoId, episodeCount, related, following, followPending,
   onFollow, onTag, onBlockTag, onAuthor, onRelated, onClose }: {
-  meta: VideoMeta; videoId: number; episodeCount: number; related: VideoCard[];
+  downloadEpisode?: number; meta: VideoMeta; videoId: number; episodeCount: number; related: VideoCard[];
   following: boolean; followPending: boolean; onFollow: () => void; onTag: (tag: string) => void;
   onBlockTag?: (tag: string) => void;
   onAuthor: () => void; onRelated: (video: VideoCard, visible: VideoCard[]) => void; onClose?: () => void;
 }) {
-  const { capabilities, accountFeatures } = useSourceState();
+  const { capabilities, accountFeatures, activeSource } = useSourceState();
   return <div className="video-details-panel" data-video-details>
     {onClose && <div className="video-details-heading">
       <h2>{tr("feed.videoDetails")}</h2>
@@ -60,6 +61,10 @@ export default function VideoDetailsPanel({ meta, videoId, episodeCount, related
         </div>
       </div>
 
+      {activeSource && downloadEpisode !== undefined && (
+        <DownloadEpisode key={JSON.stringify([activeSource.id, videoId, downloadEpisode])}
+          sourceId={activeSource.id} video={videoId} episode={downloadEpisode} title={meta.title} />
+      )}
       <section className="video-details-section" aria-label={tr("feed.tagNavigation")}>
         <div className="video-details-section-heading">
           <h3>{tr("common.tags")}</h3>

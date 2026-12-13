@@ -1555,13 +1555,13 @@ fn unsatisfiable_range_header(total: u64) -> Option<HeaderValue> {
     HeaderValue::from_bytes(&buf[..n]).ok()
 }
 
-enum CachedRange {
+pub(crate) enum CachedRange {
     Full,
     Partial(usize, usize),
     Unsatisfiable,
 }
 
-fn parse_cached_byte_range(range: Option<&str>, len: usize) -> CachedRange {
+pub(crate) fn parse_cached_byte_range(range: Option<&str>, len: usize) -> CachedRange {
     let Some((first, last)) = range
         .and_then(|v| v.trim().strip_prefix("bytes="))
         .and_then(|v| v.split_once('-'))
@@ -2864,6 +2864,11 @@ fn parse_and_clamp_range(raw: &str) -> Option<UpstreamRange> {
     })
 }
 
+pub(crate) fn download_range(header: &str) -> Option<(u64, u64, u64)> {
+    let parsed = parse_content_range(header)?;
+    Some((parsed.start, parsed.len, parsed.total?))
+}
+
 fn parse_content_range(header: &str) -> Option<ParsedContentRange> {
     let trimmed = header.trim();
     if !trimmed.is_ascii() || trimmed.bytes().any(|b| b < 0x20 || b == 0x7f) {
@@ -3182,7 +3187,7 @@ async fn fetch_range_once(
     }
 }
 
-fn build_partial_body_response(
+pub(crate) fn build_partial_body_response(
     mime: &str,
     start: u64,
     end: u64,
@@ -3198,7 +3203,7 @@ fn build_partial_body_response(
     resp
 }
 
-fn build_unsatisfiable_body_response(content_range: &str) -> Response<MediaBody> {
+pub(crate) fn build_unsatisfiable_body_response(content_range: &str) -> Response<MediaBody> {
     let mut resp = respond_body(416, "text/plain", MediaBody::Static(b""), "no-store");
     resp.headers_mut()
         .insert(header::ACCEPT_RANGES, HeaderValue::from_static("bytes"));

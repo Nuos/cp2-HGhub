@@ -574,6 +574,7 @@ export type VideoHandle = {
 };
 
 type Props = {
+  nativeControls?: boolean;
   src: string;
   preferDirect?: boolean;
   poster?: string;
@@ -640,7 +641,7 @@ type Props = {
 /** 只负责「播」：hls.js + video 元素，控制条由外层渲染。 */
 const VideoSurface = forwardRef<VideoHandle, Props>(function VideoSurface(
   {
-    src, preferDirect = false, poster, autoPlay = true, active = true, backgroundPlay = false, fadeIn = true, videoElementRef,
+    src, nativeControls = false, preferDirect = false, poster, autoPlay = true, active = true, backgroundPlay = false, fadeIn = true, videoElementRef,
     reportPortraitDock = false, measurementKey = src, enhancementKey, streamKey, diagnosticContext = {}, muted = false, loop = false, fit = "contain",
     volume = 1, rate = 1, ambientGlow = false, pictureEnhancement, balanceVolume = false,
     skipTiming, skipIntroSecs = 0, skipOutroSecs = 0, initialStartTime, initialStartKey, initialStartDuration,
@@ -1784,6 +1785,7 @@ const VideoSurface = forwardRef<VideoHandle, Props>(function VideoSurface(
       )}
       <video
         ref={bindVideoRef}
+        controls={nativeControls}
         poster={poster}
         playsInline
         crossOrigin={isLinuxWebKit ? undefined : "anonymous"}

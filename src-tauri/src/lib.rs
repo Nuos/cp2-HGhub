@@ -26,6 +26,7 @@ mod logging;
 #[cfg(target_os = "macos")]
 mod macos_titlebar;
 mod media;
+mod offline;
 mod media_cenc;
 mod media_decrypt;
 mod media_dns;
@@ -780,6 +781,7 @@ pub fn run() {
             if let Ok(dir) = app.path().app_data_dir() {
                 let _ = std::fs::create_dir_all(&dir);
                 logging::bind(&dir);
+                offline::bind(&dir);
                 // 上次选择的线路（设置 → 线路）在启动时恢复
                 net::bind_base(&dir);
                 cache::bind(&dir);
@@ -935,6 +937,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             api::platform::app_boot,
             media_http_origin,
+            offline::offline_save,
+            offline::offline_list,
+            offline::offline_remove,
             media_stats::media_rx_bytes,
             set_back_intercept,
             system_theme,

@@ -154,7 +154,10 @@ fn set_text_interaction(inner: *mut c_void, enabled: bool) {
         // 链接长按预览与文本选择放大镜同源触发，一并关掉，避免长按快进误弹预览。
         let config: Retained<WKWebViewConfiguration> = msg_send![view, configuration];
         let prefs = config.preferences();
-        prefs.setTextInteractionEnabled(enabled);
+        let supported: objc2::runtime::Bool = msg_send![&*prefs, respondsToSelector: objc2::sel!(setTextInteractionEnabled:)];
+        if supported.as_bool() {
+            prefs.setTextInteractionEnabled(enabled);
+        }
         let _: () = msg_send![view, setAllowsLinkPreview: false];
     }
 }

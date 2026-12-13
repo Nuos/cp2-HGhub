@@ -192,3 +192,7 @@ node scripts/test-ios-native-media.mjs
 单元测试覆盖重试终止、代理缓存键、DNS 回退、`host.fetch`/`host.crypto`、401/403 错误传播、
 按需封面解密、Range、嵌套清单和脱敏。联网测试标记为 `#[ignore]`，需要显式环境变量；
 浏览器脚本使用本地 fixture，不证明真实 CDN 或系统代理环境。
+
+## 手动下载
+
+[下载模块](../../src-tauri/src/offline/mod.rs) 接收 offline_save、offline_list、offline_remove。复用活动源的播放解析、分片缓存和网络策略，源或缓存作用域改变时终止任务。支持普通 MP4/M4V 直链和自带音轨的 HLS 点播，跳过直播、独立音轨、分段字节范围和不支持的加密格式。已改写清单只引用下载目录内的编号资源，不存上游地址或请求头。提交采用同目录重命名。

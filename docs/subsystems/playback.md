@@ -234,3 +234,7 @@ CSS 横屏到系统横屏、自动旋转回合和退出时的列表重锚；Wind
 `tv` 场景入口是 `scripts/test-tv-remote.mjs`（mock Tauri IPC、真实 TV bootstrap，含 `picture-enhancement-tv-stacking` 验证 TV 端 `isolate` 分层、`/seg` `crossOrigin="anonymous"` 与增强画布持续出帧）。视口 resize 后
 必须等焦点提交并断言 `activeElement` 命中目标控件（未命中重试一次），再读焦点派生样式；
 不得在与 resize 同一次 evaluate 里同步断言 `:focus` 样式。
+
+## 离线播放
+
+离线下载列表复用 VideoSurface，独立启用系统播放控件。在线播放器保持原控制栏。离线清单与分片经原媒体路由读取本机文件，iOS 仍经带随机访问令牌的本机 HTTP 服务。没有本地文件时返回 404，不回源。
