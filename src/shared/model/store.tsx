@@ -1,3 +1,4 @@
+import { NO_LOGIN } from "../lib/noLogin";
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import {
   api,
@@ -845,7 +846,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const account = useAccountData(initialGuestRef.current, saveGuest);
   const { user, setUser } = account;
   const accountRef = useRef(account); accountRef.current = account;
-  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginOpen, setLoginOpenState] = useState(false);
+  const setLoginOpen = useCallback((open: boolean) => setLoginOpenState(!NO_LOGIN && open), []);
   const [lineEpoch, setLineEpoch] = useState(0);
   const [theater, setTheaterState] = useState(false);
   const [fs, setFsState] = useState(false);
@@ -1026,7 +1028,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [sourceState]);
 
   const capabilities = useMemo<ResolvedSourceCapabilities>(() => {
-    if (sourceState === null || sourceState === "unsupported") return ALL_CAPABILITIES;
+    if (sourceState === null || sourceState === "unsupported") return NO_LOGIN ? { ...ALL_CAPABILITIES, account: false } : ALL_CAPABILITIES;
     if (!activeSource) return NO_CAPABILITIES;
     const c = activeSource.capabilities;
     return {
@@ -1050,7 +1052,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         subtitles: !!c.playback?.subtitles,
       },
       posts: !!c.posts,
-      account: !!c.account,
+      account: !NO_LOGIN && !!c.account,
       lines: !!c.lines,
     };
   }, [sourceState, activeSource]);

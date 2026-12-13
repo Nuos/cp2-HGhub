@@ -237,3 +237,8 @@ pnpm test:playback --scenarios tv
 这些是本地 fixture，不证明真实账号后端返回结构；真实接口变化需另加 fixture。
 `test:playback --scenarios tv` 的 `pin-lock-gate-and-settings` 覆盖启动门解锁与设置模态两段输入、
 不一致回退与冷却文案。
+
+## 本地免登录构建
+
+`VITE_HGHUB_NO_LOGIN=1` 仅关闭账号能力与登录弹窗；设置、切源、启动偏好、分类和榜单均沿用上游行为。
+现有视频源仍通过正常导入入口配置并随应用数据持久化，不在启动时内置安装或覆盖源。
