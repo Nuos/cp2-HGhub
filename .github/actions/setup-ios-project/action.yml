@@ -7,7 +7,7 @@ runs:
     - name: 生成 iOS 工程（带横竖屏与相机权限）
       shell: bash
       run: |
-        pnpm tauri ios init --ci
+        pnpm tauri ios init --ci --skip-targets-install
         for plist in $(find src-tauri/gen/apple -name "Info.plist" 2>/dev/null); do
           for key in "UISupportedInterfaceOrientations" "UISupportedInterfaceOrientations~iphone" "UISupportedInterfaceOrientations~ipad"; do
             /usr/libexec/PlistBuddy -c "Delete :${key}" "$plist" 2>/dev/null || true
