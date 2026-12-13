@@ -528,12 +528,12 @@ function checkWorkflows(errors) {
     if (!iosJob) {
       errors.push(`${relPath}: missing jobs.ios`);
     } else {
-      if (iosJob["runs-on"] !== "macos-15") {
-        errors.push(`${relPath}: jobs.ios.runs-on must be "macos-15", got ${JSON.stringify(iosJob["runs-on"])}`);
+      if (iosJob["runs-on"] !== "${{ inputs.ios_runner == 'macos-15-intel' && 'macos-15-intel' || 'macos-15' }}") {
+        errors.push(`${relPath}: jobs.ios.runs-on must select a macOS 15 runner, got ${JSON.stringify(iosJob["runs-on"])}`);
       }
       const iosCacheKey = findRustCacheKey(iosJob.steps);
-      if (iosCacheKey !== "ios13-xcode164") {
-        errors.push(`${relPath}: jobs.ios rust-cache with.key must be "ios13-xcode164", got ${JSON.stringify(iosCacheKey)}`);
+      if (iosCacheKey !== "ios13-xcode164-${{ runner.arch }}") {
+        errors.push(`${relPath}: jobs.ios rust-cache with.key must include the runner architecture, got ${JSON.stringify(iosCacheKey)}`);
       }
       const steps = iosJob.steps ?? [];
       const selectorIndex = steps.findIndex((step) =>

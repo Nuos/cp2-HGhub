@@ -13,6 +13,11 @@ on:
         type: choice
         default: all
         options: [all, desktop, android-arm64, android, harmonyos, linux, windows, macos, ios]
+      ios_runner:
+        description: "iOS 13 构建机（两者都使用预装 Xcode 16.4）"
+        type: choice
+        default: macos-15
+        options: [macos-15, macos-15-intel]
       quick:
         description: "快速编译：跳过 Android x86_64 与 macOS Intel 架构（勾选时不发布 Release）"
         type: boolean
@@ -34,7 +39,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}-${{ inputs.platforms || 'all' }}-${{ (startsWith(github.ref, 'refs/tags/v') || inputs.tag != '') && github.run_id || 'quick' }}
+  group: release-${{ github.ref }}-${{ inputs.ios_runner || 'macos-15' }}-${{ inputs.platforms || 'all' }}-${{ (startsWith(github.ref, 'refs/tags/v') || inputs.tag != '') && github.run_id || 'quick' }}
   cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' && inputs.tag == '' }}
 
 env:
@@ -449,7 +454,8 @@ jobs:
   ios:
     name: iOS (unsigned ipa)
     needs: [preflight]
-    runs-on: macos-15
+    runs-on: ${{ inputs.ios_runner == 'macos-15-intel' && 'macos-15-intel' || 'macos-15' }}
+    concurrency: ios13-${{ github.ref }}-${{ inputs.ios_runner || 'macos-15' }}
     timeout-minutes: 60
     if: >-
       github.event_name != 'workflow_dispatch' ||
@@ -475,7 +481,7 @@ jobs:
         timeout-minutes: 8
         with:
           workspaces: src-tauri -> target
-          key: ios13-xcode164
+          key: ios13-xcode164-${{ runner.arch }}
       - uses: ./.github/actions/setup-ios-project
       - name: 构建并打包 ipa
         shell: bash

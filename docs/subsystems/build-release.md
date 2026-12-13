@@ -242,4 +242,4 @@ FFmpeg/Chromium，iOS 打包校验通过 `release.yml`（`platforms=ios`，`tag`
 
 ## iOS 13 变体
 
-本分支设置最低目标 13.0。iOS 任务改用 macos-15 镜像预装的 Xcode 16.4 和 iPhoneOS 18.5 SDK，缓存键为 ios13-xcode164。上文 Xcode 27 流程仅对应上游，不能构建此目标。打包前同时检查 Info.plist 的 MinimumOSVersion、arm64 可执行文件的 minos 与启动故事板，任一检查不通过即停止。仍使用原工作流生成待重签的 IPA。
+本分支设置最低目标 13.0。iOS 任务改用 macos-15 或 macos-15-intel 镜像预装的 Xcode 16.4 和 iPhoneOS 18.5 SDK，按运行器架构隔离缓存。上文 Xcode 27 流程仅对应上游，不能构建此目标。打包前同时检查 Info.plist 的 MinimumOSVersion、arm64 可执行文件的 minos 与启动故事板，任一检查不通过即停止。仍使用原工作流生成待重签的 IPA。
