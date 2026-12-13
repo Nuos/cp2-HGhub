@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Verifies Apple CI workflow (.github/workflows/release.yml)
-// keeps desktop macOS decoupled from xcode-27 while iOS uses scripts/select-xcode-27.sh
+// keeps desktop macOS decoupled from xcode-27 while this branch uses scripts/select-xcode-ios13.sh
 // with patch/beta/RC version sorting and iphoneos27 SDK validation.
 
 import { execFileSync, spawnSync } from "node:child_process";
@@ -528,19 +528,19 @@ function checkWorkflows(errors) {
     if (!iosJob) {
       errors.push(`${relPath}: missing jobs.ios`);
     } else {
-      if (iosJob["runs-on"] !== "xcode-27") {
-        errors.push(`${relPath}: jobs.ios.runs-on must be "xcode-27", got ${JSON.stringify(iosJob["runs-on"])}`);
+      if (iosJob["runs-on"] !== "macos-15") {
+        errors.push(`${relPath}: jobs.ios.runs-on must be "macos-15", got ${JSON.stringify(iosJob["runs-on"])}`);
       }
       const iosCacheKey = findRustCacheKey(iosJob.steps);
-      if (iosCacheKey !== "ios-xcode27") {
-        errors.push(`${relPath}: jobs.ios rust-cache with.key must be "ios-xcode27", got ${JSON.stringify(iosCacheKey)}`);
+      if (iosCacheKey !== "ios13-xcode164") {
+        errors.push(`${relPath}: jobs.ios rust-cache with.key must be "ios13-xcode164", got ${JSON.stringify(iosCacheKey)}`);
       }
       const steps = iosJob.steps ?? [];
       const selectorIndex = steps.findIndex((step) =>
-        hasUncommentedCommand(step?.run, SELECTOR_PATTERN)
+        hasUncommentedCommand(step?.run, /^(?:\.\/)?scripts\/select-xcode-ios13\.sh$/)
       );
       if (selectorIndex === -1) {
-        errors.push(`${relPath}: jobs.ios must include an active (non-comment) step invoking scripts/select-xcode-27.sh`);
+        errors.push(`${relPath}: jobs.ios must include an active (non-comment) step invoking scripts/select-xcode-ios13.sh`);
       } else {
         const setupIosIndex = steps.findIndex(
           (step) => typeof step?.uses === "string" && step.uses.includes("setup-ios-project")
@@ -548,7 +548,7 @@ function checkWorkflows(errors) {
         if (setupIosIndex === -1) {
           errors.push(`${relPath}: jobs.ios must include setup-ios-project step`);
         } else if (selectorIndex >= setupIosIndex) {
-          errors.push(`${relPath}: jobs.ios scripts/select-xcode-27.sh step must precede setup-ios-project`);
+          errors.push(`${relPath}: jobs.ios scripts/select-xcode-ios13.sh step must precede setup-ios-project`);
         }
 
         const buildIosIndex = steps.findIndex((step) =>
@@ -557,7 +557,7 @@ function checkWorkflows(errors) {
         if (buildIosIndex === -1) {
           errors.push(`${relPath}: jobs.ios must include build-ios-unsigned.sh step`);
         } else if (selectorIndex >= buildIosIndex) {
-          errors.push(`${relPath}: jobs.ios scripts/select-xcode-27.sh step must precede build-ios-unsigned.sh`);
+          errors.push(`${relPath}: jobs.ios scripts/select-xcode-ios13.sh step must precede build-ios-unsigned.sh`);
         }
       }
     }

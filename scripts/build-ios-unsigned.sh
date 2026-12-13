@@ -64,7 +64,7 @@ fi
 echo "project=$PROJECT scheme=$SCHEME"
 
 # Xcode 生成的配置是小写 release；Swift 兼容库要显式指到 toolchain 里
-XCODE_TOOLCHAIN="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain"
+XCODE_TOOLCHAIN="${DEVELOPER_DIR:-$(xcode-select -p)}/Toolchains/XcodeDefault.xctoolchain"
 test -d "$XCODE_TOOLCHAIN/usr/lib/swift/iphoneos"
 
 xcodebuild build \

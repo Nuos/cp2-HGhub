@@ -449,7 +449,7 @@ jobs:
   ios:
     name: iOS (unsigned ipa)
     needs: [preflight]
-    runs-on: xcode-27
+    runs-on: macos-15
     timeout-minutes: 60
     if: >-
       github.event_name != 'workflow_dispatch' ||
@@ -460,9 +460,9 @@ jobs:
       APPLE_DEVELOPMENT_TEAM: "ABCDE12345"
     steps:
       - uses: actions/checkout@v7
-      - name: 切换并校验 Xcode 27 SDK
+      - name: 校验 iOS 13 构建工具 Xcode 16.4
         shell: bash
-        run: bash scripts/select-xcode-27.sh
+        run: bash scripts/select-xcode-ios13.sh
       - name: 版本号对齐 tag
         shell: bash
         run: node scripts/set-version.mjs "${{ needs.preflight.outputs.version }}"
@@ -475,7 +475,7 @@ jobs:
         timeout-minutes: 8
         with:
           workspaces: src-tauri -> target
-          key: ios-xcode27
+          key: ios13-xcode164
       - uses: ./.github/actions/setup-ios-project
       - name: 构建并打包 ipa
         shell: bash
